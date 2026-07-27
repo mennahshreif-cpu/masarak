@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Masarak — Prototype</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0F141B;
+    --panel:#171F29;
+    --panel-2:#1D2733;
+    --border:#28333F;
+    --text:#E7ECF1;
+    --muted:#8B98A6;
+    --amber:#E8A33D;
+    --amber-dim:#4a3a20;
+    --teal:#33D6C0;
+    --teal-dim:#173B37;
+    --danger:#E8636B;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    background:var(--ink);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{font-family:'Space Grotesk',sans-serif;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  a{color:inherit;}
+
+  /* ---------- LOGIN SCREEN ---------- */
+  #login-screen{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+      radial-gradient(600px 400px at 15% 10%, rgba(232,163,61,0.10), transparent 60%),
+      radial-gradient(500px 350px at 85% 90%, rgba(51,214,192,0.10), transparent 60%),
+      var(--ink);
+    padding:24px;
+  }
+  .login-card{
+    width:100%;
+    max-width:380px;
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:36px 32px;
+  }
+  .brand-mark{
+    display:flex;align-items:center;gap:10px;margin-bottom:28px;
+  }
+  .brand-glyph{
+    width:34px;height:34px;flex:none;
+  }
+  .brand-name{font-size:20px;font-weight:700;letter-spacing:-0.02em;}
+  .brand-name em{font-style:normal;color:var(--amber);}
+  .login-card h1{font-size:22px;margin:0 0 6px;font-weight:600;}
+  .login-card p.sub{color:var(--muted);font-size:14px;margin:0 0 26px;}
+  label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px;font-weight:500;}
+  .field{margin-bottom:16px;}
+  input[type=text],input[type=password],input[type=email]{
+    width:100%;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    border-radius:9px;
+    padding:11px 12px;
+    font-size:14px;
+    font-family:'Inter',sans-serif;
+  }
+  input:focus{outline:2px solid var(--amber);outline-offset:1px;}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--amber);
+    color:#1a1204;
+    border:none;
+    border-radius:9px;
+    padding:12px 18px;
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+    transition:transform .08s ease, filter .15s ease;
+  }
+  .btn:hover{filter:brightness(1.08);}
+  .btn:active{transform:scale(0.98);}
+  .btn-block{width:100%;margin-top:6px;}
+  .btn-ghost{
+    background:transparent;border:1px solid var(--border);color:var(--text);
+  }
+  .btn-teal{background:var(--teal);color:#052421;}
+  .login-foot{margin-top:20px;text-align:center;font-size:13px;color:var(--muted);}
+  .login-foot a{color:var(--teal);text-decoration:none;font-weight:600;}
+
+  /* ---------- APP SHELL ---------- */
+  #app-screen{display:none;min-height:100vh;}
+  .shell{display:flex;min-height:100vh;}
+  .sidebar{
+    width:230px;flex:none;
+    background:var(--panel);
+    border-right:1px solid var(--border);
+    padding:22px 16px;
+    display:flex;flex-direction:column;
+  }
+  .sidebar .brand-mark{margin-bottom:30px;padding-left:4px;}
+  .nav-item{
+    display:flex;align-items:center;gap:12px;
+    padding:10px 12px;border-radius:9px;
+    color:var(--muted);font-size:14px;font-weight:500;
+    cursor:pointer;margin-bottom:2px;
+    transition:background .12s ease, color .12s ease;
+  }
+  .nav-item svg{width:18px;height:18px;flex:none;opacity:0.85;}
+  .nav-item:hover{background:var(--panel-2);color:var(--text);}
+  .nav-item.active{background:var(--teal-dim);color:var(--teal);}
+  .nav-item.active svg{opacity:1;}
+  .sidebar-foot{margin-top:auto;padding-top:16px;border-top:1px solid var(--border);}
+  .user-chip{display:flex;align-items:center;gap:10px;padding:8px 6px;}
+  .avatar{
+    width:34px;height:34px;border-radius:50%;
+    background:linear-gradient(135deg,var(--amber),#c97f1e);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;color:#1a1204;font-size:14px;flex:none;
+  }
+  .user-name{font-size:13px;font-weight:600;}
+  .user-role{font-size:11px;color:var(--muted);}
+
+  .main{flex:1;padding:28px 36px;max-width:1080px;}
+  .topline{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:26px;flex-wrap:wrap;gap:12px;}
+  .topline h1{font-size:26px;margin:0 0 4px;font-weight:700;letter-spacing:-0.01em;}
+  .topline p{color:var(--muted);margin:0;font-size:14px;}
+
+  .view{display:none;}
+  .view.active{display:block;}
+
+  .grid{display:grid;gap:16px;}
+  .grid-3{grid-template-columns:repeat(3,1fr);}
+  .grid-2{grid-template-columns:2fr 1fr;}
+  @media(max-width:860px){.grid-3,.grid-2{grid-template-columns:1fr;}}
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:20px;
+  }
+  .card h3{font-size:14px;margin:0 0 14px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;}
+  .stat-num{font-size:30px;font-weight:700;font-family:'Space Grotesk',sans-serif;}
+  .stat-label{font-size:13px;color:var(--muted);margin-top:4px;}
+
+  /* Path / roadmap signature element */
+  .roadmap-card{grid-column:1/-1;}
+  .roadmap-track{position:relative;padding:20px 6px 6px;}
+  .roadmap-svg{width:100%;height:110px;display:block;}
+  .roadmap-labels{display:flex;justify-content:space-between;margin-top:2px;}
+  .roadmap-labels div{font-size:12px;color:var(--muted);text-align:center;width:110px;}
+  .roadmap-labels div.done{color:var(--teal);font-weight:600;}
+  .roadmap-labels div.now{color:var(--amber);font-weight:700;}
+
+  /* Opportunity cards */
+  .opp{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 16px;border:1px solid var(--border);border-radius:11px;
+    margin-bottom:10px;background:var(--panel-2);
+  }
+  .opp-left{display:flex;gap:12px;align-items:center;}
+  .opp-logo{
+    width:40px;height:40px;border-radius:10px;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:15px;
+  }
+  .opp-title{font-size:14px;font-weight:600;}
+  .opp-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+  .match{
+    display:flex;flex-direction:column;align-items:flex-end;gap:6px;
+  }
+  .match-badge{
+    font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:600;
+    color:var(--teal);background:var(--teal-dim);
+    padding:3px 9px;border-radius:20px;
+  }
+  .tag{
+    font-size:11px;color:var(--muted);border:1px solid var(--border);
+    padding:2px 8px;border-radius:20px;margin-right:6px;
+  }
+
+  /* CV builder */
+  .progress-ring-wrap{display:flex;align-items:center;gap:18px;}
+  .checklist{list-style:none;padding:0;margin:16px 0 0;}
+  .checklist li{
+    display:flex;align-items:center;gap:10px;padding:9px 0;
+    border-bottom:1px solid var(--border);font-size:14px;
+  }
+  .checklist li:last-child{border-bottom:none;}
+  .check-icon{width:18px;height:18px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+  .check-icon.done{background:var(--teal);}
+  .check-icon.todo{border:2px solid var(--border);}
+  .check-icon.done svg{width:11px;height:11px;}
+  .strike{color:var(--muted);text-decoration:line-through;}
+
+  /* Interview prep */
+  .interview-q{
+    padding:14px 16px;border:1px solid var(--border);border-radius:11px;
+    background:var(--panel-2);margin-bottom:10px;
+  }
+  .interview-q .qhead{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px;}
+  .interview-q p{margin:0;font-size:14px;}
+
+  /* Tracker kanban */
+  .kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+  @media(max-width:900px){.kanban{grid-template-columns:1fr 1fr;}}
+  .kcol{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:14px;min-height:220px;}
+  .kcol h4{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 12px;display:flex;justify-content:space-between;}
+  .kcard{
+    background:var(--panel-2);border:1px solid var(--border);border-radius:10px;
+    padding:11px 12px;margin-bottom:10px;font-size:13px;cursor:grab;
+  }
+  .kcard .kco{font-weight:600;margin-bottom:3px;}
+  .kcard .krole{color:var(--muted);font-size:12px;}
+
+  /* Blog */
+  .post{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--border);}
+  .post:last-child{border-bottom:none;}
+  .post-thumb{width:64px;height:64px;border-radius:10px;flex:none;background:var(--panel-2);display:flex;align-items:center;justify-content:center;}
+  .post h4{margin:0 0 4px;font-size:15px;}
+  .post p{margin:0;font-size:13px;color:var(--muted);}
+
+  ::selection{background:var(--amber);color:#1a1204;}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN SCREEN ============ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="brand-mark">
+      <svg class="brand-glyph" viewBox="0 0 34 34" fill="none">
+        <path d="M4 26 C 10 26, 10 14, 17 14 C 24 14, 24 6, 30 6" stroke="#E8A33D" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <circle cx="30" cy="6" r="3" fill="#33D6C0"/>
+      </svg>
+      <div class="brand-name">Masar<em>ak</em></div>
+    </div>
+    <h1>Welcome back</h1>
+    <p class="sub">Your internship journey, one path at a time.</p>
+
+    <div class="field">
+      <label>University email</label>
+      <input type="text" id="loginUser" value="nahed.saad@ainshams.edu.eg">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="loginPass" value="••••••••">
+    </div>
+    <button class="btn btn-block" onclick="enterApp()">Sign in</button>
+    <button class="btn btn-ghost btn-block" style="margin-top:10px;" onclick="enterApp()">Continue as guest</button>
+    <div class="login-foot">New here? <a href="#" onclick="enterApp();return false;">Create an account →</a></div>
+  </div>
+</div>
+
+<!-- ============ APP SHELL ============ -->
+<div id="app-screen">
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="brand-mark">
+      <svg class="brand-glyph" viewBox="0 0 34 34" fill="none">
+        <path d="M4 26 C 10 26, 10 14, 17 14 C 24 14, 24 6, 30 6" stroke="#E8A33D" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <circle cx="30" cy="6" r="3" fill="#33D6C0"/>
+      </svg>
+      <div class="brand-name">Masar<em>ak</em></div>
+    </div>
+
+    <div class="nav-item active" data-view="home" onclick="go('home',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>
+      Home
+    </div>
+    <div class="nav-item" data-view="opps" onclick="go('opps',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+      Opportunities
+    </div>
+    <div class="nav-item" data-view="cv" onclick="go('cv',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M9 13h6M9 17h6M9 9h2"/></svg>
+      CV Builder
+    </div>
+    <div class="nav-item" data-view="interview" onclick="go('interview',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3"/><path d="M5 21v-1a7 7 0 0114 0v1"/></svg>
+      Interview Prep
+    </div>
+    <div class="nav-item" data-view="tracker" onclick="go('tracker',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      Applications
+    </div>
+    <div class="nav-item" data-view="blog" onclick="go('blog',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+      Blog
+    </div>
+
+    <div class="sidebar-foot">
+      <div class="user-chip">
+        <div class="avatar">NS</div>
+        <div>
+          <div class="user-name">Nahed Saad</div>
+          <div class="user-role">CS · Ain Shams · Year 3</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- HOME -->
+    <div class="view active" id="view-home">
+      <div class="topline">
+        <div>
+          <h1>Good to see you, Nahed 👋</h1>
+          <p>Your career path is 42% mapped out. Here's what's next.</p>
+        </div>
+        <button class="btn btn-teal" onclick="go('opps')">Browse matches</button>
+      </div>
+
+      <div class="grid grid-3" style="margin-bottom:16px;">
+        <div class="card">
+          <h3>Trusted internships</h3>
+          <div class="stat-num">1,284</div>
+          <div class="stat-label">verified openings this month</div>
+        </div>
+        <div class="card">
+          <h3>Your best match</h3>
+          <div class="stat-num" style="color:var(--teal)">93<span class="mono" style="font-size:16px;">%</span></div>
+          <div class="stat-label">Frontend Intern · Vodafone Egypt</div>
+        </div>
+        <div class="card">
+          <h3>Applications in motion</h3>
+          <div class="stat-num">5</div>
+          <div class="stat-label">2 awaiting interview</div>
+        </div>
+      </div>
+
+      <div class="card roadmap-card" style="margin-bottom:16px;">
+        <h3>Your personalized roadmap</h3>
+        <div class="roadmap-track">
+          <svg class="roadmap-svg" viewBox="0 0 900 90" preserveAspectRatio="none">
+            <path d="M10 70 C 120 70, 150 20, 260 20 S 400 70, 480 70 S 620 20, 700 20 S 830 60, 890 30"
+                  fill="none" stroke="#28333F" stroke-width="4"/>
+            <path d="M10 70 C 120 70, 150 20, 260 20 S 400 70, 460 70"
+                  fill="none" stroke="#33D6C0" stroke-width="4"/>
+            <circle cx="10" cy="70" r="7" fill="#33D6C0"/>
+            <circle cx="260" cy="20" r="7" fill="#33D6C0"/>
+            <circle cx="480" cy="70" r="8" fill="#E8A33D" stroke="#0F141B" stroke-width="3"/>
+            <circle cx="700" cy="20" r="7" fill="#28333F"/>
+            <circle cx="890" cy="30" r="7" fill="#28333F"/>
+          </svg>
+          <div class="roadmap-labels">
+            <div class="done">Skills mapped</div>
+            <div class="done">CV improved</div>
+            <div class="now">Mock interview</div>
+            <div>Apply to matches</div>
+            <div>Offer 🎉</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Recommended for you</h3>
+          <div class="opp">
+            <div class="opp-left">
+              <div class="opp-logo" style="background:#33D6C0;color:#052421;">V</div>
+              <div>
+                <div class="opp-title">Frontend Development Intern</div>
+                <div class="opp-sub">Vodafone Egypt · Cairo · Remote-friendly</div>
+              </div>
+            </div>
+            <div class="match"><span class="match-badge">93% match</span></div>
+          </div>
+          <div class="opp">
+            <div class="opp-left">
+              <div class="opp-logo" style="background:#E8A33D;color:#1a1204;">F</div>
+              <div>
+                <div class="opp-title">Data & AI Trainee</div>
+                <div class="opp-sub">Fawry · Giza · On-site</div>
+              </div>
+            </div>
+            <div class="match"><span class="match-badge">88% match</span></div>
+          </div>
+          <button class="btn btn-ghost" style="width:100%;" onclick="go('opps')">See all opportunities</button>
+        </div>
+
+        <div class="card">
+          <h3>This week's focus</h3>
+          <ul class="checklist">
+            <li><span class="check-icon done"><svg viewBox="0 0 24 24" fill="none" stroke="#052421" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></span> Finish "Systems Design Basics" module</li>
+            <li><span class="check-icon done"><svg viewBox="0 0 24 24" fill="none" stroke="#052421" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></span> Update CV with ALSense project</li>
+            <li><span class="check-icon todo"></span> Run 1 mock interview</li>
+            <li><span class="check-icon todo"></span> Apply to 3 AI-matched roles</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- OPPORTUNITIES -->
+    <div class="view" id="view-opps">
+      <div class="topline">
+        <div>
+          <h1>Opportunities</h1>
+          <p>Ranked by AI match to your skills, courses, and goals.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>All matches (12)</h3>
+
+        <div class="opp">
+          <div class="opp-left">
+            <div class="opp-logo" style="background:#33D6C0;color:#052421;">V</div>
+            <div><div class="opp-title">Frontend Development Intern</div>
+            <div class="opp-sub">Vodafone Egypt · Cairo · Remote-friendly</div>
+            <span class="tag">React</span><span class="tag">UI/UX</span></div>
+          </div>
+          <div class="match"><span class="match-badge">93% match</span><span style="font-size:11px;color:var(--muted);">Closes in 6 days</span></div>
+        </div>
+
+        <div class="opp">
+          <div class="opp-left">
+            <div class="opp-logo" style="background:#E8A33D;color:#1a1204;">F</div>
+            <div><div class="opp-title">Data & AI Trainee</div>
+            <div class="opp-sub">Fawry · Giza · On-site</div>
+            <span class="tag">Python</span><span class="tag">ML</span></div>
+          </div>
+          <div class="match"><span class="match-badge">88% match</span><span style="font-size:11px;color:var(--muted);">Closes in 3 days</span></div>
+        </div>
+
+        <div class="opp">
+          <div class="opp-left">
+            <div class="opp-logo" style="background:#8B98A6;color:#0F141B;">O</div>
+            <div><div class="opp-title">Computer Vision Research Intern</div>
+            <div class="opp-sub">Orange Labs Egypt · Cairo · Hybrid</div>
+            <span class="tag">OpenCV</span><span class="tag">Research</span></div>
+          </div>
+          <div class="match"><span class="match-badge">85% match</span><span style="font-size:11px;color:var(--muted);">Closes in 9 days</span></div>
+        </div>
+
+        <div class="opp">
+          <div class="opp-left">
+            <div class="opp-logo" style="background:#4C8DFF;color:#08132b;">I</div>
+            <div><div class="opp-title">IT Support & Systems Intern</div>
+            <div class="opp-sub">Instabug · Cairo · On-site</div>
+            <span class="tag">Networking</span><span class="tag">Linux</span></div>
+          </div>
+          <div class="match"><span class="match-badge">71% match</span><span style="font-size:11px;color:var(--muted);">Closes in 12 days</span></div>
+        </div>
+
+        <div class="opp">
+          <div class="opp-left">
+            <div class="opp-logo" style="background:#E86363;color:#2b0a0a;">B</div>
+            <div><div class="opp-title">Business Info. Systems Analyst Intern</div>
+            <div class="opp-sub">Banque Misr · Cairo · On-site</div>
+            <span class="tag">SQL</span><span class="tag">BI Tools</span></div>
+          </div>
+          <div class="match"><span class="match-badge">64% match</span><span style="font-size:11px;color:var(--muted);">Closes in 15 days</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CV BUILDER -->
+    <div class="view" id="view-cv">
+      <div class="topline">
+        <div>
+          <h1>CV Builder</h1>
+          <p>AI-reviewed, portfolio-ready — tailored to the roles you're chasing.</p>
+        </div>
+        <button class="btn btn-teal">Download PDF</button>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Your CV</h3>
+          <div class="progress-ring-wrap">
+            <svg width="90" height="90" viewBox="0 0 90 90">
+              <circle cx="45" cy="45" r="38" fill="none" stroke="#28333F" stroke-width="8"/>
+              <circle cx="45" cy="45" r="38" fill="none" stroke="#33D6C0" stroke-width="8"
+                      stroke-dasharray="238.7" stroke-dashoffset="45" stroke-linecap="round"
+                      transform="rotate(-90 45 45)"/>
+              <text x="45" y="51" text-anchor="middle" font-family="Space Grotesk" font-size="20" fill="#E7ECF1" font-weight="700">81%</text>
+            </svg>
+            <div>
+              <div style="font-weight:600;font-size:15px;">Strong, almost there</div>
+              <div style="color:var(--muted);font-size:13px;margin-top:2px;">3 quick fixes will get you to 95%+</div>
+            </div>
+          </div>
+          <ul class="checklist">
+            <li><span class="check-icon done"><svg viewBox="0 0 24 24" fill="none" stroke="#052421" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></span> Contact info & education complete</li>
+            <li><span class="check-icon done"><svg viewBox="0 0 24 24" fill="none" stroke="#052421" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></span> ALSense project added with metrics</li>
+            <li><span class="check-icon todo"></span> Quantify impact in the CV Assistant role</li>
+            <li><span class="check-icon todo"></span> Add a technical skills summary block</li>
+            <li><span class="check-icon todo"></span> Trim bullet points to one line each</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>AI suggestion</h3>
+          <p style="font-size:14px;line-height:1.6;">"Built an assistive eye-tracking system" reads better as: <br><br>
+          <span style="color:var(--teal);">"Built a real-time eye-tracking module cutting response latency by 30%, enabling hands-free wheelchair control for 3 test users."</span></p>
+          <button class="btn btn-ghost" style="width:100%;margin-top:12px;">Apply suggestion</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- INTERVIEW PREP -->
+    <div class="view" id="view-interview">
+      <div class="topline">
+        <div>
+          <h1>Interview Prep</h1>
+          <p>Simulated interviews modeled on real company question banks.</p>
+        </div>
+        <button class="btn btn-teal">Start mock interview</button>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Practice questions · Frontend Intern @ Vodafone</h3>
+          <div class="interview-q">
+            <div class="qhead"><span>Technical</span><span>Asked in 68% of interviews</span></div>
+            <p>Walk me through how you'd optimize a React component that re-renders too often.</p>
+          </div>
+          <div class="interview-q">
+            <div class="qhead"><span>Behavioral</span><span>Asked in 54% of interviews</span></div>
+            <p>Tell me about a time you had to learn a new tool quickly for a project deadline.</p>
+          </div>
+          <div class="interview-q">
+            <div class="qhead"><span>Project-based</span><span>Asked in 41% of interviews</span></div>
+            <p>Explain a technical decision behind your ALSense project and why you made it.</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Last session feedback</h3>
+          <div class="stat-num" style="color:var(--amber);">7.5<span style="font-size:16px;color:var(--muted);">/10</span></div>
+          <div class="stat-label" style="margin-bottom:14px;">Clarity of explanation</div>
+          <p style="font-size:14px;color:var(--muted);line-height:1.6;">Strong technical depth. Work on pacing — you rushed the systems-design answer. Try structuring with: context → approach → result.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRACKER -->
+    <div class="view" id="view-tracker">
+      <div class="topline">
+        <div>
+          <h1>Applications</h1>
+          <p>Every opportunity you've applied to, in one dashboard.</p>
+        </div>
+      </div>
+      <div class="kanban">
+        <div class="kcol">
+          <h4>Applied <span>3</span></h4>
+          <div class="kcard"><div class="kco">Banque Misr</div><div class="krole">BIS Analyst Intern</div></div>
+          <div class="kcard"><div class="kco">Instabug</div><div class="krole">IT Support Intern</div></div>
+          <div class="kcard"><div class="kco">Raya Holding</div><div class="krole">QA Intern</div></div>
+        </div>
+        <div class="kcol">
+          <h4>Interview <span>2</span></h4>
+          <div class="kcard"><div class="kco">Vodafone Egypt</div><div class="krole">Frontend Intern</div></div>
+          <div class="kcard"><div class="kco">Fawry</div><div class="krole">Data & AI Trainee</div></div>
+        </div>
+        <div class="kcol">
+          <h4>Offer <span>0</span></h4>
+        </div>
+        <div class="kcol">
+          <h4>Archived <span>1</span></h4>
+          <div class="kcard" style="opacity:.6;"><div class="kco">Valeo Egypt</div><div class="krole">Embedded Intern — not selected</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BLOG -->
+    <div class="view" id="view-blog">
+      <div class="topline">
+        <div>
+          <h1>Blog & Resources</h1>
+          <p>Guides from students who've been through it.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="post">
+          <div class="post-thumb">📄</div>
+          <div><h4>How I rewrote my CV in one weekend and doubled my callbacks</h4><p>By a Helwan CS senior, now interning at Vodafone</p></div>
+        </div>
+        <div class="post">
+          <div class="post-thumb">🎤</div>
+          <div><h4>5 questions every Egyptian tech interviewer asks</h4><p>Patterns from 200+ mock interview sessions</p></div>
+        </div>
+        <div class="post">
+          <div class="post-thumb">🧭</div>
+          <div><h4>Choosing between AI, web, and data tracks in year 2</h4><p>A roadmap for undecided CS/MIS students</p></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script>
+function enterApp(){
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-screen').style.display = 'block';
+}
+function go(name, el){
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if(el){ el.classList.add('active'); }
+  else {
+    document.querySelector('.nav-item[data-view="'+name+'"]').classList.add('active');
+  }
+}
+</script>
+</body>
+</html>
